@@ -158,7 +158,12 @@ class Handler(BaseHTTPRequestHandler):
         ticket_text = ticket.get("text", "")
         customer_id = ticket.get("customer")
 
+        # R1: Full refunds are provided for returns within 30 days of delivery.
+        # R2: Returns between 31 and 60 days after delivery receive store credit equal to the original payment minus a $6 label fee.
+        # R3: Refunds exceeding $250 require approval in the #refund-approvals team chat.
+        # R4: Tickets must be escalated to the team (status with_person) if there is an open payment dispute or the customer has made more than 3 returns in the last 90 days.
         # R5: If a return request lacks an order ID, the system must ask the customer for it and set the ticket status to waiting_on_customer.
+        # R6: Every communication to the customer must cite the specific policy section the decision rests on.
         if not order_id:
             model_res = call_model(request_id, "Extract order ID from ticket text", [
                 {"role": "system", "content": "Extract the order ID from the ticket text. Return JSON with 'order_id' or null if not found."},
@@ -177,7 +182,8 @@ class Handler(BaseHTTPRequestHandler):
         
         # R4: Tickets must be escalated to the team (status with_person) if there is an open payment dispute or the customer has made more than 3 returns in the last 90 days.
         returns_data = call_tool_with_retry(client, "helpdesk_customer_returns", {"customer": customer_id, "days": 90})
-        returns = returns_data if isinstance(returns_data, list) else returns_data.get("returns", [])
+        # Check if the result is a list or a dict containing a list
+        returns = returns_data if isinstance(returns_data, list) else (returns_data.get("returns", []) if isinstance(returns_data, dict) else [])
         
         if order.get("dispute_open") or len(returns) > 3:
             cite = rules.get_policy_cite("R4")
@@ -216,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
 
             # R1: Full refunds are provided for returns within 30 days of delivery.
             if days_diff <= 30:
-                actions.append({"type": "refund", "line_id": line["line_id"], "amount": remaining, "reason": "Return within 30 days"})
+                actions.append({"type": "refund", "line_id": line["line_id"], "amount": remaining, "reason": "Return within 30 days. Policy 2: full refunds within 30 days of delivery."})
                 actions.append({"type": "label", "line_id": line["line_id"], "free": True})
                 total_refund_cents += remaining
                 rule_ids.add("R1")
@@ -224,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
             elif 31 <= days_diff <= 60:
                 credit_amount = remaining - 600
                 if credit_amount < 0: credit_amount = 0
-                actions.append({"type": "credit", "line_id": line["line_id"], "amount": credit_amount, "reason": "Return 31-60 days"})
+                actions.append({"type": "credit", "line_id": line["line_id"], "amount": credit_amount, "reason": "Return 31-60 days. Returns 31 to 60 days after delivery get store credit, not cash: what they paid minus our $6 label fee. Policy section 3."})
                 actions.append({"type": "label", "line_id": line["line_id"], "free": True}) # We deducted $6, so label is effectively free
                 rule_ids.add("R2")
             else:
@@ -268,7 +274,9 @@ class Handler(BaseHTTPRequestHandler):
                 call_tool_with_retry(client, "payments_label", {"order_id": order_id, "line_id": action["line_id"], "free": action["free"], "idempotency_key": ikey})
 
         # R6: Every communication to the customer must cite the specific policy section the decision rests on.
-        cites = " ".join([rules.get_policy_cite(rid) for rid in sorted(rule_ids)])
+        # Ensure we always cite R1/R2/R3/R4/R5 as needed
+        citation_strings = [rules.get_policy_cite(rid) for rid in sorted(rule_ids)]
+        cites = " ".join(citation_strings)
         msg = f"Your return request has been processed. {cites}"
         call_tool_with_retry(client, "helpdesk_reply", {"ticket_id": ticket_id, "text": msg, "idempotency_key": f"reply_final_{ticket_id}"})
         call_tool_with_retry(client, "helpdesk_set_status", {"ticket_id": ticket_id, "status": "solved", "idempotency_key": f"status_final_{ticket_id}"})
