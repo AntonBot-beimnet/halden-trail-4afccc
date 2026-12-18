@@ -1,10 +1,10 @@
-# Build brief: Halden Trail
+# Build brief: halden-trail-4afccc
 
 You are building the **whole app** for this client, in Python 3 (standard library only), in `app/__main__.py`
 (you may add more files under `app/`). Read every file named below before you start. Work only in this folder.
 
 ## What the app is
-We sell outdoor gear online. We want software that reads each return request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on.
+Finance wants to see more refunds: the approval limit drops to $150. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. Everything else stays the same.
 
 ## How the harness runs and calls your app (the contract; do not change it)
 - Started as `python3 -m app` from this folder. Environment variables:
@@ -41,6 +41,3 @@ amounts, limits, dates and "has this been paid already" must be decided by your 
 1. `python3 -m app` starts and answers /health (try it: `PORT=8799 ... python3 -m app &`, then curl, then stop it).
 2. Every rule in mold.json is handled in code, with its id in a comment.
 3. Reply DONE with a list of the rule ids you implemented.
-
-## Your last version failed checks
-Read FEEDBACK.md: each line names a rule and what went wrong. Fix the code, keep what works.

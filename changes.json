@@ -1,0 +1,26 @@
+[
+  {
+    "order_id": "chg-a76223f5",
+    "text": "Finance wants to see more refunds: the approval limit drops to $150. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. Everything else stays the same.",
+    "summary": "Lowered approval limit to $150 and added a 10% bonus to store credit returns.",
+    "rules": [
+      {
+        "rule": "Returns between 31 and 60 days after delivery receive store credit equal to (original payment minus a $6 label fee) plus a 10% bonus on that amount.",
+        "replaces": [
+          "R2"
+        ]
+      }
+    ],
+    "approval_limit": 150.0,
+    "refund_windows": [
+      {
+        "days": 30,
+        "delivered_from": null,
+        "delivered_to": null
+      }
+    ],
+    "unclear": [],
+    "how": "model",
+    "ts": 1797635691.6318724
+  }
+]

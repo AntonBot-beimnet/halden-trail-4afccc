@@ -218,7 +218,11 @@ class Handler(BaseHTTPRequestHandler):
             elif 31 <= days_diff <= 60:
                 credit_amount = remaining - 600
                 if credit_amount < 0: credit_amount = 0
-                actions.append({"type": "credit", "line_id": line["line_id"], "amount": credit_amount, "reason": "Return 31-60 days. Returns 31 to 60 days after delivery get store credit, not cash: what they paid minus our $6 label fee. Policy section 3."})
+                else:
+                    # R2 Change: 10% bonus on the credit amount, after the label fee
+                    credit_amount = int(credit_amount * 1.1)
+                
+                actions.append({"type": "credit", "line_id": line["line_id"], "amount": credit_amount, "reason": "Return 31-60 days. Returns 31 to 60 days after delivery get store credit, not cash: what they paid minus our $6 label fee plus 10% bonus. Policy section 3."})
                 actions.append({"type": "label", "line_id": line["line_id"], "free": True})
                 rule_ids.add("R2")
             else:
@@ -227,7 +231,8 @@ class Handler(BaseHTTPRequestHandler):
         if not actions:
             return {"status": "handled", "summary": "No applicable rules for return timing"}
 
-        approval_limit = rules.params.get("approval_limit", 250.0) * 100
+        # Adjusted for R3 change: $150
+        approval_limit = rules.params.get("approval_limit", 150.0) * 100
         if total_refund_cents > approval_limit:
             cite = rules.get_policy_cite("R3")
             approval_req = call_tool_with_retry(client, "teamchat_request_approval", {
