@@ -19,7 +19,11 @@ class Rules:
             try:
                 changes = json.loads(change_rules_json)
                 for change in changes:
-                    self.rules[change["id"]] = change
+                    if "rules" in change:
+                        for rule in change["rules"]:
+                            if "replaces" in rule:
+                                for replaced_id in rule["replaces"]:
+                                    self.rules[replaced_id] = rule
                     # Update params if present
                     if "approval_limit" in change:
                         self.params["approval_limit"] = change["approval_limit"]
