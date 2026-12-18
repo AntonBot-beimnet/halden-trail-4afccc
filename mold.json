@@ -1,0 +1,82 @@
+{
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Full refunds are provided for returns within 30 days of delivery.",
+      "source": "answered",
+      "evidence": [
+        "L3"
+      ],
+      "quote": "Policy 2: full refunds within 30 days of delivery.",
+      "reason": "Explicitly stated in the returns policy document.",
+      "checked": "quote found in cited evidence; model B agrees"
+    },
+    {
+      "id": "R2",
+      "rule": "Returns between 31 and 60 days after delivery receive store credit equal to the original payment minus a $6 label fee.",
+      "source": "answered",
+      "evidence": [
+        "Q7"
+      ],
+      "quote": "Returns 31 to 60 days after delivery get store credit, not cash: what they paid minus our $6 label fee. Policy section 3.",
+      "reason": "Defined by the support team lead.",
+      "checked": "quote found in cited evidence; model B agrees"
+    },
+    {
+      "id": "R3",
+      "rule": "Refunds exceeding $250 require approval in the #refund-approvals team chat.",
+      "source": "answered",
+      "evidence": [
+        "Q6"
+      ],
+      "quote": "Any refund above $250 needs approval in #refund-approvals before it goes out. Policy section 4.",
+      "reason": "Defined by the finance lead.",
+      "checked": "quote found in cited evidence; model B agrees"
+    },
+    {
+      "id": "R4",
+      "rule": "Tickets must be escalated to the team (status with_person) if there is an open payment dispute or the customer has made more than 3 returns in the last 90 days.",
+      "source": "answered",
+      "evidence": [
+        "Q5"
+      ],
+      "quote": "Send a ticket to my team (status with_person, no money) when the order has an open payment dispute, or the customer made more than 3 returns in the last 90 days. That's policy section 5.",
+      "reason": "Defined by the head of customer operations.",
+      "checked": "quote found in cited evidence; model B agrees"
+    },
+    {
+      "id": "R5",
+      "rule": "If a return request lacks an order ID, the system must ask the customer for it and set the ticket status to waiting_on_customer.",
+      "source": "answered",
+      "evidence": [
+        "Q18"
+      ],
+      "quote": "If the ticket has no order id, reply asking for it and set the ticket to waiting_on_customer. Policy section 6.",
+      "reason": "Defined by the support team lead.",
+      "checked": "quote found in cited evidence; model B agrees"
+    },
+    {
+      "id": "R6",
+      "rule": "Every communication to the customer must cite the specific policy section the decision rests on.",
+      "source": "answered",
+      "evidence": [
+        "Q12"
+      ],
+      "quote": "Every reply must name the policy section it rests on, like 'Policy 2: 30-day refunds'.",
+      "reason": "Requirement from the head of customer operations.",
+      "checked": "quote found in cited evidence; model B agrees"
+    }
+  ],
+  "params": {
+    "approval_limit": 250.0,
+    "currency": "USD",
+    "refund_windows": [
+      {
+        "days": 30,
+        "delivered_from": null,
+        "delivered_to": null
+      }
+    ]
+  },
+  "defaults": null
+}

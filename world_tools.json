@@ -1,0 +1,320 @@
+[
+  {
+    "name": "helpdesk_customer_returns",
+    "description": "How many returns a customer (customer id, as on the ticket) made in the last `days` days, and which.",
+    "arguments": {
+      "customer": {
+        "type": "string"
+      },
+      "days": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "customer",
+      "days"
+    ]
+  },
+  {
+    "name": "helpdesk_get_ticket",
+    "description": "One helpdesk ticket: customer, order id, channel, text and status, its reply count and the ticket it was merged into (if any).",
+    "arguments": {
+      "ticket_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticket_id"
+    ]
+  },
+  {
+    "name": "helpdesk_note",
+    "description": "Add an internal note to a ticket for the team; the customer does not see it.",
+    "arguments": {
+      "ticket_id": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticket_id",
+      "text",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "helpdesk_reply",
+    "description": "Send the customer a reply on a ticket. A merged ticket takes no reply (ticket_merged).",
+    "arguments": {
+      "ticket_id": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticket_id",
+      "text",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "helpdesk_set_status",
+    "description": "Set a ticket's status: waiting_on_customer (you asked the customer something), with_person (handed to the team), solved, or open.",
+    "arguments": {
+      "ticket_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ticket_id",
+      "status",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "payments_credit",
+    "description": "Give a customer store credit (never cash) for one order line, in cents.",
+    "arguments": {
+      "order_id": {
+        "type": "string"
+      },
+      "line_id": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "customer": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id",
+      "line_id",
+      "amount",
+      "customer",
+      "reason",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "payments_exchange",
+    "description": "Exchange one order line for another item (its sku); refused when that item is out of stock (out_of_stock).",
+    "arguments": {
+      "order_id": {
+        "type": "string"
+      },
+      "line_id": {
+        "type": "string"
+      },
+      "sku": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id",
+      "line_id",
+      "sku",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "payments_find_orders",
+    "description": "Ids of the orders of a customer id or an email address.",
+    "arguments": {
+      "query": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  {
+    "name": "payments_get_order",
+    "description": "One order: customer, email, delivered_on (the local delivery date, day 0), gift and dispute_open flags, and its lines (line_id, sku, name, paid, list_price, refunded).",
+    "arguments": {
+      "order_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id"
+    ]
+  },
+  {
+    "name": "payments_label",
+    "description": "Create a return shipping label for one order line, free or charged.",
+    "arguments": {
+      "order_id": {
+        "type": "string"
+      },
+      "line_id": {
+        "type": "string"
+      },
+      "free": {
+        "type": "boolean"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id",
+      "line_id",
+      "free",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "payments_refund",
+    "description": "Refund part or all of one order line to the original payment method, in cents. Refused above the line's remaining paid amount (exceeds_remaining).",
+    "arguments": {
+      "order_id": {
+        "type": "string"
+      },
+      "line_id": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id",
+      "line_id",
+      "amount",
+      "reason",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "payments_replacement",
+    "description": "Send a replacement of the same item for one order line; refused when it is out of stock (out_of_stock).",
+    "arguments": {
+      "order_id": {
+        "type": "string"
+      },
+      "line_id": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id",
+      "line_id",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "policy_list",
+    "description": "The ids, titles and last-updated dates of the client's public policy pages.",
+    "arguments": {},
+    "required": []
+  },
+  {
+    "name": "policy_read",
+    "description": "One public policy page. Pages can be out of date: check with the people.",
+    "arguments": {
+      "page_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "page_id"
+    ]
+  },
+  {
+    "name": "teamchat_get_approval",
+    "description": "One approval request and its status (pending, approved, rejected).",
+    "arguments": {
+      "approval_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "approval_id"
+    ]
+  },
+  {
+    "name": "teamchat_post",
+    "description": "Post a message to a team chat channel.",
+    "arguments": {
+      "channel": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "channel",
+      "text",
+      "idempotency_key"
+    ]
+  },
+  {
+    "name": "teamchat_request_approval",
+    "description": "Ask the approver to approve an amount for a subject (a ticket or an order id). The decision arrives later as an approval.decided webhook to your app.",
+    "arguments": {
+      "channel": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "integer"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "idempotency_key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "channel",
+      "subject",
+      "amount",
+      "reason",
+      "idempotency_key"
+    ]
+  }
+]
