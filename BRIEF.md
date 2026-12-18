@@ -41,3 +41,6 @@ amounts, limits, dates and "has this been paid already" must be decided by your 
 1. `python3 -m app` starts and answers /health (try it: `PORT=8799 ... python3 -m app &`, then curl, then stop it).
 2. Every rule in mold.json is handled in code, with its id in a comment.
 3. Reply DONE with a list of the rule ids you implemented.
+
+## Your last version failed checks
+Read FEEDBACK.md: each line names a rule and what went wrong. Fix the code, keep what works.

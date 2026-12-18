@@ -20,6 +20,11 @@ class Rules:
                 changes = json.loads(change_rules_json)
                 for change in changes:
                     self.rules[change["id"]] = change
+                    # Update params if present
+                    if "approval_limit" in change:
+                        self.params["approval_limit"] = change["approval_limit"]
+                    if "refund_windows" in change:
+                        self.params["refund_windows"] = change["refund_windows"]
             except Exception:
                 pass
         self.params = mold.get("params", {})
@@ -32,12 +37,12 @@ class Rules:
         if not rule: return f"Rule {rid}"
         if "quote" in rule:
             quote = rule["quote"]
-            if ":" in quote:
-                parts = quote.split(".")
-                for p in parts:
-                    if ":" in p and ("Policy" in p or "Section" in p or "R" in p):
-                        return p.strip()
-            return quote.split(".")[0].strip()
+            # Look for "Policy X" or "Section Y" or similar, case-insensitive
+            import re
+            m = re.search(r"(Policy\s+\d+|Section\s+\d+|Policy\s+section\s+\d+)", quote, re.IGNORECASE)
+            if m:
+                return m.group(0)
+            return quote
         return f"Rule {rid}"
 
 def get_db():
@@ -211,18 +216,19 @@ class Handler(BaseHTTPRequestHandler):
             if remaining <= 0: continue
 
             if days_diff <= 30:
-                actions.append({"type": "refund", "line_id": line["line_id"], "amount": remaining, "reason": "Return within 30 days. Policy 2: full refunds within 30 days of delivery."})
+                cite = rules.get_policy_cite("R1")
+                actions.append({"type": "refund", "line_id": line["line_id"], "amount": remaining, "reason": f"Return within 30 days. {cite}"})
                 actions.append({"type": "label", "line_id": line["line_id"], "free": True})
                 total_refund_cents += remaining
                 rule_ids.add("R1")
             elif 31 <= days_diff <= 60:
+                cite = rules.get_policy_cite("R2")
                 credit_amount = remaining - 600
                 if credit_amount < 0: credit_amount = 0
                 else:
-                    # R2 Change: 10% bonus on the credit amount, after the label fee
                     credit_amount = int(credit_amount * 1.1)
                 
-                actions.append({"type": "credit", "line_id": line["line_id"], "amount": credit_amount, "reason": "Return 31-60 days. Returns 31 to 60 days after delivery get store credit, not cash: what they paid minus our $6 label fee plus 10% bonus. Policy section 3."})
+                actions.append({"type": "credit", "line_id": line["line_id"], "amount": credit_amount, "reason": f"Return 31-60 days. {cite}"})
                 actions.append({"type": "label", "line_id": line["line_id"], "free": True})
                 rule_ids.add("R2")
             else:
@@ -247,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
             db.execute("INSERT INTO pending_actions (approval_id, ticket_id, order_id, actions, rule_ids) VALUES (?, ?, ?, ?, ?)",
                        (approval_id, ticket_id, order_id, json.dumps(actions), json.dumps(list(rule_ids))))
             db.commit()
-            return {"status": "handled", "summary": f"Requested approval for refund > $250 (R3). Rules: {', '.join(sorted(rule_ids))}"}
+            return {"status": "handled", "summary": f"Requested approval for refund > $150 (R3). Rules: {', '.join(sorted(rule_ids))}"}
 
         self.execute_actions(client, rules, ticket_id, order_id, actions, rule_ids)
         summary_rules = ", ".join(sorted(rule_ids))
