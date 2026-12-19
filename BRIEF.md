@@ -1,10 +1,10 @@
-# Build brief: halden-trail-4afccc
+# Build brief: Halden Trail
 
 You are building the **whole app** for this client, in Python 3 (standard library only), in `app/__main__.py`
 (you may add more files under `app/`). Read every file named below before you start. Work only in this folder.
 
 ## What the app is
-Finance wants to see more refunds: the approval limit drops to $150. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. Everything else stays the same.
+We sell outdoor gear online. We want software that reads each return request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on.
 
 ## How the harness runs and calls your app (the contract; do not change it)
 - Started as `python3 -m app` from this folder. Environment variables:
